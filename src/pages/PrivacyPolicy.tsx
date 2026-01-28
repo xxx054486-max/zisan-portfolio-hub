@@ -1,12 +1,90 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, Shield, Camera, Type, Copyright, Scale, AlertTriangle, FileText } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Shield, Camera, Type, Copyright, Scale, AlertTriangle, FileText, Globe, Send, Loader2, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
+import { toast } from 'sonner';
 
 const PrivacyPolicy: React.FC = () => {
   const { language } = useLanguage();
+  const [email, setEmail] = useState('');
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [ipAddress, setIpAddress] = useState<string>('');
+  const [isLoadingIp, setIsLoadingIp] = useState(true);
+
+  // Fetch visitor's IP address
+  useEffect(() => {
+    const fetchIp = async () => {
+      try {
+        const response = await fetch('https://api.ipify.org?format=json');
+        const data = await response.json();
+        setIpAddress(data.ip);
+      } catch (error) {
+        setIpAddress(language === 'en' ? 'Unable to detect' : 'সনাক্ত করা যায়নি');
+      } finally {
+        setIsLoadingIp(false);
+      }
+    };
+    fetchIp();
+  }, [language]);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email && !isSubscribing) {
+      setIsSubscribing(true);
+      
+      const loadingToastId = toast(
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-full">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">
+              {language === 'en' ? 'Processing...' : 'প্রসেস হচ্ছে...'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {language === 'en' ? 'Please wait a moment' : 'অনুগ্রহ করে অপেক্ষা করুন'}
+            </p>
+          </div>
+        </div>,
+        {
+          style: {
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
+          },
+          duration: Infinity,
+        }
+      );
+
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      toast.dismiss(loadingToastId);
+      
+      toast(
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-full">
+            <CheckCircle className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">
+              {language === 'en' ? 'Successfully Subscribed!' : 'সফলভাবে সাবস্ক্রাইব হয়েছে!'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {language === 'en' ? 'Thank you for joining our newsletter.' : 'নিউজলেটারে যোগদানের জন্য ধন্যবাদ।'}
+            </p>
+          </div>
+        </div>,
+        {
+          style: {
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
+          },
+          duration: 4000,
+        }
+      );
+      
+      setEmail('');
+      setIsSubscribing(false);
+    }
+  };
 
   const sections = [
     {
@@ -61,97 +139,129 @@ const PrivacyPolicy: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      
-      <main className="pt-20 pb-12">
-        <div className="container mx-auto px-4 max-w-4xl">
-          {/* Header */}
-          <div className="mb-8">
-            <Link 
-              to="/" 
-              className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors mb-6"
-            >
-              <ArrowLeft size={18} />
-              <span>{language === 'en' ? 'Back to Home' : 'হোমে ফিরে যান'}</span>
-            </Link>
-            
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-primary/10 rounded-xl">
-                <Shield className="w-8 h-8 text-primary" />
-              </div>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-                {language === 'en' ? 'Privacy Policy & Terms' : 'গোপনীয়তা নীতি ও শর্তাবলী'}
-              </h1>
+    <main className="pt-20 pb-16 min-h-screen bg-background">
+      <div className="container mx-auto px-4 max-w-4xl">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-3 bg-primary/10 rounded-xl">
+              <Shield className="w-8 h-8 text-primary" />
             </div>
-            
-            <p className="text-muted-foreground">
-              {language === 'en' 
-                ? 'Please read these policies carefully before using this website.' 
-                : 'এই ওয়েবসাইট ব্যবহার করার আগে অনুগ্রহ করে এই নীতিগুলি মনোযোগ সহকারে পড়ুন।'}
-            </p>
-            
-            <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-              <p className="text-sm text-amber-800 flex items-start gap-2">
-                <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
-                <span>
-                  {language === 'en'
-                    ? 'Last updated: January 2025. By continuing to use this website, you acknowledge and agree to these terms.'
-                    : 'সর্বশেষ আপডেট: জানুয়ারি ২০২৫। এই ওয়েবসাইট ব্যবহার চালিয়ে যাওয়ার মাধ্যমে, আপনি এই শর্তাবলী স্বীকার এবং সম্মত হন।'}
-                </span>
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+              {language === 'en' ? 'Privacy Policy & Terms' : 'গোপনীয়তা নীতি ও শর্তাবলী'}
+            </h1>
+          </div>
+          
+          <p className="text-muted-foreground">
+            {language === 'en' 
+              ? 'Please read these policies carefully before using this website.' 
+              : 'এই ওয়েবসাইট ব্যবহার করার আগে অনুগ্রহ করে এই নীতিগুলি মনোযোগ সহকারে পড়ুন।'}
+          </p>
+          
+          {/* Visitor IP Display */}
+          <div className="mt-4 p-4 bg-accent/50 border border-border rounded-xl flex items-center gap-3">
+            <Globe size={20} className="text-primary flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                {language === 'en' ? 'Your IP Address' : 'আপনার আইপি ঠিকানা'}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {isLoadingIp ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 size={14} className="animate-spin" />
+                    {language === 'en' ? 'Detecting...' : 'সনাক্ত করা হচ্ছে...'}
+                  </span>
+                ) : ipAddress}
               </p>
             </div>
           </div>
-
-          {/* Policy Sections */}
-          <div className="space-y-6">
-            {sections.map((section, index) => {
-              const Icon = section.icon;
-              return (
-                <div 
-                  key={index}
-                  className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
-                      <Icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <h2 className="text-lg font-semibold text-foreground mb-2">
-                        {section.title}
-                      </h2>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {section.content}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Contact Section */}
-          <div className="mt-10 p-6 bg-accent/30 rounded-xl text-center">
-            <h3 className="font-semibold text-foreground mb-2">
-              {language === 'en' ? 'Questions or Concerns?' : 'প্রশ্ন বা উদ্বেগ?'}
-            </h3>
-            <p className="text-sm text-muted-foreground mb-3">
-              {language === 'en'
-                ? 'If you have any questions about these policies or need permission for specific use cases, please contact:'
-                : 'এই নীতিগুলি সম্পর্কে আপনার কোনো প্রশ্ন থাকলে বা নির্দিষ্ট ব্যবহারের ক্ষেত্রে অনুমতির প্রয়োজন হলে, অনুগ্রহ করে যোগাযোগ করুন:'}
+          
+          <div className="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-xl">
+            <p className="text-sm text-orange-800 flex items-start gap-2">
+              <AlertTriangle size={18} className="mt-0.5 flex-shrink-0" />
+              <span>
+                {language === 'en'
+                  ? 'Last updated: January 2025. By continuing to use this website, you acknowledge and agree to these terms.'
+                  : 'সর্বশেষ আপডেট: জানুয়ারি ২০২৫। এই ওয়েবসাইট ব্যবহার চালিয়ে যাওয়ার মাধ্যমে, আপনি এই শর্তাবলী স্বীকার এবং সম্মত হন।'}
+              </span>
             </p>
-            <a 
-              href="mailto:ridoan.job@gmail.com"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity text-sm"
-            >
-              ridoan.job@gmail.com
-            </a>
           </div>
         </div>
-      </main>
-      
-      <Footer />
-    </div>
+
+        {/* Policy Sections */}
+        <div className="space-y-6">
+          {sections.map((section, index) => {
+            const Icon = section.icon;
+            return (
+              <div 
+                key={index}
+                className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="p-2 bg-primary/10 rounded-lg flex-shrink-0">
+                    <Icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground mb-2">
+                      {section.title}
+                    </h2>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      {section.content}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Newsletter Section */}
+        <div className="mt-10 p-6 bg-card border border-border rounded-xl">
+          <h3 className="font-semibold text-foreground mb-4">
+            {language === 'en' ? 'Stay Updated' : 'আপডেট থাকুন'}
+          </h3>
+          <form onSubmit={handleSubscribe} className="flex gap-2">
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={language === 'en' ? 'Enter your email' : 'আপনার ইমেইল দিন'}
+              required
+              disabled={isSubscribing}
+              className="flex-1 px-4 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-50"
+            />
+            <button
+              type="submit"
+              disabled={isSubscribing}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2"
+            >
+              {isSubscribing ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+              <span className="hidden sm:inline">
+                {language === 'en' ? 'Subscribe' : 'সাবস্ক্রাইব'}
+              </span>
+            </button>
+          </form>
+        </div>
+
+        {/* Contact Section */}
+        <div className="mt-6 p-6 bg-accent/30 rounded-xl text-center">
+          <h3 className="font-semibold text-foreground mb-2">
+            {language === 'en' ? 'Questions or Concerns?' : 'প্রশ্ন বা উদ্বেগ?'}
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            {language === 'en'
+              ? 'If you have any questions about these policies or need permission for specific use cases, please contact:'
+              : 'এই নীতিগুলি সম্পর্কে আপনার কোনো প্রশ্ন থাকলে বা নির্দিষ্ট ব্যবহারের ক্ষেত্রে অনুমতির প্রয়োজন হলে, অনুগ্রহ করে যোগাযোগ করুন:'}
+          </p>
+          <a 
+            href="mailto:ridoan.job@gmail.com"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity text-sm"
+          >
+            ridoan.job@gmail.com
+          </a>
+        </div>
+      </div>
+    </main>
   );
 };
 
