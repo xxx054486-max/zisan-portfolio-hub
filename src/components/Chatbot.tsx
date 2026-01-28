@@ -11,15 +11,43 @@ interface Message {
   timestamp: Date;
 }
 
+// Quick keywords for users to click
+const quickKeywords = {
+  en: [
+    { label: 'Profile', key: 'profile' },
+    { label: 'Education', key: 'education' },
+    { label: 'Skills', key: 'skills' },
+    { label: 'Projects', key: 'projects' },
+    { label: 'Contact', key: 'contact' },
+  ],
+  bn: [
+    { label: 'প্রোফাইল', key: 'profile' },
+    { label: 'শিক্ষা', key: 'education' },
+    { label: 'দক্ষতা', key: 'skills' },
+    { label: 'প্রজেক্ট', key: 'projects' },
+    { label: 'যোগাযোগ', key: 'contact' },
+  ],
+};
+
 const Chatbot: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [typingText, setTypingText] = useState('');
+  const [welcomeTypingText, setWelcomeTypingText] = useState('');
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [welcomeComplete, setWelcomeComplete] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { language } = useLanguage();
+
+  const lang = language === 'en' ? 'en' : 'bn';
+
+  // Welcome message
+  const welcomeMessage = language === 'en' 
+    ? "Hello! 👋 I'm Ghost AI, Ridoan Zisan's virtual assistant. Ask me anything about him!"
+    : "হ্যালো! 👋 আমি ঘোস্ট এআই, রিদোয়ান জিসানের ভার্চুয়াল সহকারী। তার সম্পর্কে কিছু জিজ্ঞাসা করুন!";
 
   // Ghost floating animation variants
   const ghostVariants = {
@@ -46,6 +74,23 @@ const Chatbot: React.FC = () => {
     },
   };
 
+  // Type welcome message when chat opens
+  useEffect(() => {
+    if (isChatOpen && messages.length === 0 && !showWelcome) {
+      setShowWelcome(true);
+      typeWelcomeMessage();
+    }
+  }, [isChatOpen]);
+
+  const typeWelcomeMessage = async () => {
+    setWelcomeTypingText('');
+    for (let i = 0; i < welcomeMessage.length; i++) {
+      await new Promise(resolve => setTimeout(resolve, 25));
+      setWelcomeTypingText(welcomeMessage.substring(0, i + 1));
+    }
+    setWelcomeComplete(true);
+  };
+
   // Calculate age dynamically
   const calculateAge = (): number => {
     const birthDate = new Date('2007-12-31');
@@ -61,7 +106,6 @@ const Chatbot: React.FC = () => {
   // Get response based on user input
   const getResponse = (userInput: string): string => {
     const lowerInput = userInput.toLowerCase().trim();
-    const lang = language === 'en' ? 'en' : 'bn';
 
     // Check each category
     if (chatbotKeywords.profile.some(kw => lowerInput.includes(kw))) {
@@ -125,7 +169,7 @@ const Chatbot: React.FC = () => {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, typingText]);
+  }, [messages, typingText, welcomeTypingText]);
 
   // Typing animation effect
   const typeMessage = async (text: string): Promise<string> => {
@@ -171,7 +215,39 @@ const Chatbot: React.FC = () => {
     setIsLoading(false);
   };
 
-  const lang = language === 'en' ? 'en' : 'bn';
+  // Handle keyword click
+  const handleKeywordClick = async (key: string) => {
+    if (isLoading) return;
+
+    const keywordLabel = quickKeywords[lang].find(k => k.key === key)?.label || key;
+    
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      content: keywordLabel,
+      role: 'user',
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setIsLoading(true);
+
+    // Get response based on keyword
+    const response = getResponse(key);
+    
+    // Type out the response
+    await typeMessage(response);
+
+    const botMessage: Message = {
+      id: (Date.now() + 1).toString(),
+      content: response,
+      role: 'assistant',
+      timestamp: new Date(),
+    };
+
+    setMessages(prev => [...prev, botMessage]);
+    setTypingText('');
+    setIsLoading(false);
+  };
 
   return (
     <>
@@ -223,8 +299,8 @@ const Chatbot: React.FC = () => {
 
             {/* Messages */}
             <div className="h-80 overflow-y-auto p-4 space-y-4 bg-secondary/30">
-              {messages.length === 0 ? (
-                // Welcome screen
+              {/* Welcome Message with Typing Effect */}
+              {showWelcome && messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full text-center">
                   <motion.div
                     variants={ghostVariants}
@@ -233,16 +309,38 @@ const Chatbot: React.FC = () => {
                   >
                     <Ghost size={48} className="text-primary" />
                   </motion.div>
-                  <h4 className="font-semibold text-foreground mb-2">
-                    {language === 'en' ? 'Welcome!' : 'স্বাগতম!'}
-                  </h4>
-                  <p className="text-sm text-muted-foreground">
-                    {language === 'en' 
-                      ? "Ask me anything about Ridoan Zisan!" 
-                      : "রিদোয়ান জিসান সম্পর্কে যেকোনো কিছু জিজ্ঞাসা করুন!"}
-                  </p>
+                  
+                  {/* Typing welcome message */}
+                  <div className="bg-card shadow-sm rounded-2xl p-3 max-w-[90%] mb-4">
+                    <p className="text-sm text-foreground">
+                      {welcomeTypingText}
+                      {!welcomeComplete && <span className="animate-pulse">|</span>}
+                    </p>
+                  </div>
+
+                  {/* Quick Keywords */}
+                  {welcomeComplete && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex flex-wrap justify-center gap-2"
+                    >
+                      {quickKeywords[lang].map((keyword) => (
+                        <button
+                          key={keyword.key}
+                          onClick={() => handleKeywordClick(keyword.key)}
+                          className="px-3 py-1.5 bg-primary/10 text-primary text-xs font-medium rounded-full hover:bg-primary hover:text-primary-foreground transition-all"
+                        >
+                          {keyword.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
                 </div>
-              ) : (
+              )}
+
+              {/* Chat Messages */}
+              {messages.length > 0 && (
                 <>
                   {messages.map((message) => (
                     <motion.div
@@ -305,6 +403,21 @@ const Chatbot: React.FC = () => {
                           <span className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                         </div>
                       </div>
+                    </div>
+                  )}
+
+                  {/* Quick Keywords after messages */}
+                  {!isLoading && messages.length > 0 && (
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      {quickKeywords[lang].map((keyword) => (
+                        <button
+                          key={keyword.key}
+                          onClick={() => handleKeywordClick(keyword.key)}
+                          className="px-2.5 py-1 bg-accent text-accent-foreground text-xs rounded-full hover:bg-primary hover:text-primary-foreground transition-all"
+                        >
+                          {keyword.label}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </>

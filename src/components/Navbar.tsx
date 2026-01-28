@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, GraduationCap, Briefcase, Award, Wrench, Users, Mail, BookOpen, FileText, TrendingUp } from 'lucide-react';
+import { X, User, GraduationCap, Briefcase, Award, Wrench, Users, Mail, BookOpen, FileText, TrendingUp, Home } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -40,6 +40,9 @@ const Navbar: React.FC = () => {
   const { language, toggleLanguage, t } = useLanguage();
   const location = useLocation();
 
+  // Check if we're on a subpage (not the main portfolio page)
+  const isSubPage = location.pathname !== '/';
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -63,8 +66,18 @@ const Navbar: React.FC = () => {
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Empty placeholder for spacing */}
-          <div className="w-10" />
+          {/* Home/Profile Icon for mobile on subpages */}
+          <div className="w-10">
+            {isSubPage && (
+              <Link
+                to="/"
+                className="lg:hidden p-2 text-foreground hover:text-primary hover:bg-accent rounded-lg transition-all"
+                aria-label="Go to home"
+              >
+                <Home size={20} />
+              </Link>
+            )}
+          </div>
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-1">

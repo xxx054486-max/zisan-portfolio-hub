@@ -8,6 +8,21 @@ const ProfileSection: React.FC = () => {
   const { t, language } = useLanguage();
   const { profile } = portfolioData;
 
+  const handleDownloadResume = () => {
+    // First open the PDF in a new tab
+    window.open(profile.resumeLink, '_blank');
+    
+    // Then trigger download after a short delay
+    setTimeout(() => {
+      const link = document.createElement('a');
+      link.href = profile.resumeLink;
+      link.download = 'Ridoan_Zisan_Resume.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }, 500);
+  };
+
   return (
     <section id="profile" className="min-h-screen flex items-center py-20 pt-32">
       <div className="container mx-auto px-4">
@@ -35,37 +50,74 @@ const ProfileSection: React.FC = () => {
               {t('profile.description')}
             </p>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap justify-center lg:justify-start gap-4 animate-fade-in stagger-3">
-              <a
-                href={profile.resumeLink}
-                download
-                className="btn-primary flex items-center gap-2"
-              >
-                <Download size={20} />
-                {t('profile.downloadResume')}
-              </a>
-              <a
-                href="#certificates"
-                className="btn-outline flex items-center gap-2"
-              >
-                <Award size={20} />
-                {t('profile.viewCertifications')}
-              </a>
-              <Link
-                to="/research"
-                className="btn-outline flex items-center gap-2"
-              >
-                <FileText size={20} />
-                {t('profile.viewResearch')}
-              </Link>
-              <Link
-                to="/blog"
-                className="btn-outline flex items-center gap-2"
-              >
-                <BookOpen size={20} />
-                {t('profile.viewBlog')}
-              </Link>
+            {/* Action Buttons - Responsive Grid */}
+            <div className="animate-fade-in stagger-3">
+              {/* Mobile Layout - 2 rows */}
+              <div className="grid grid-cols-2 gap-3 lg:hidden">
+                {/* Row 1: Download Resume & Certifications */}
+                <button
+                  onClick={handleDownloadResume}
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90 transition-all"
+                >
+                  <Download size={16} />
+                  <span className="truncate">{language === 'en' ? 'Resume' : 'জীবনবৃত্তান্ত'}</span>
+                </button>
+                <a
+                  href="#certificates"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 border border-primary text-primary rounded-lg text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-all"
+                >
+                  <Award size={16} />
+                  <span className="truncate">{language === 'en' ? 'Certificates' : 'সনদপত্র'}</span>
+                </a>
+
+                {/* Row 2: Blog & Research */}
+                <Link
+                  to="/blog"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 border border-primary text-primary rounded-lg text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-all"
+                >
+                  <BookOpen size={16} />
+                  <span className="truncate">{language === 'en' ? 'Blog' : 'ব্লগ'}</span>
+                </Link>
+                <Link
+                  to="/research"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 border border-primary text-primary rounded-lg text-sm font-medium hover:bg-primary hover:text-primary-foreground transition-all"
+                >
+                  <FileText size={16} />
+                  <span className="truncate">{language === 'en' ? 'Research' : 'গবেষণা'}</span>
+                </Link>
+              </div>
+
+              {/* Desktop Layout - Horizontal */}
+              <div className="hidden lg:flex flex-wrap justify-start gap-4">
+                <button
+                  onClick={handleDownloadResume}
+                  className="btn-primary flex items-center gap-2"
+                >
+                  <Download size={20} />
+                  {t('profile.downloadResume')}
+                </button>
+                <a
+                  href="#certificates"
+                  className="btn-outline flex items-center gap-2"
+                >
+                  <Award size={20} />
+                  {t('profile.viewCertifications')}
+                </a>
+                <Link
+                  to="/research"
+                  className="btn-outline flex items-center gap-2"
+                >
+                  <FileText size={20} />
+                  {t('profile.viewResearch')}
+                </Link>
+                <Link
+                  to="/blog"
+                  className="btn-outline flex items-center gap-2"
+                >
+                  <BookOpen size={20} />
+                  {t('profile.viewBlog')}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

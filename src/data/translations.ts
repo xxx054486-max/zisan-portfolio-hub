@@ -1,3 +1,9 @@
+import { portfolioData } from './Portfolio';
+import { chatbotData } from './Chatbot';
+
+// Use data from Portfolio.ts and Chatbot.ts
+const { profile, education } = portfolioData;
+
 export const translations = {
   en: {
     nav: {
@@ -13,9 +19,9 @@ export const translations = {
       research: "Research",
     },
     profile: {
-      name: "Md Ridoan Mahmud Zisan",
-      title: "Self-Driven Web Developer & IT Specialist",
-      description: "I create smart digital solutions that simplify work and empower communities. As a self-driven Web Developer & IT Specialist behind projects like BOBDO, ZiptoCode Tech Solution and YouthHopeBD, I combine technical expertise, leadership, and innovation to drive positive change.",
+      name: profile.name,
+      title: profile.title,
+      description: profile.fullDescription,
       downloadResume: "Download Resume",
       viewCertifications: "Certifications",
       viewResearch: "Research",
@@ -24,20 +30,20 @@ export const translations = {
     education: {
       title: "Education",
       hsc: {
-        title: "Higher Secondary Certificate (HSC)",
-        session: "Session: 2023-2024",
-        institute: "KARATOA MULTIMEDIA SCHOOL AND COLLEGE",
-        gpa: "GPA: 4.25/5.00",
-        group: "Group: Science",
-        major: "Major: Higher Math",
+        title: education.hsc.degree,
+        session: `Session: ${education.hsc.session}`,
+        institute: education.hsc.institute,
+        gpa: `GPA: ${education.hsc.gpa}`,
+        group: `Group: ${education.hsc.group}`,
+        major: `Major: ${education.hsc.major}`,
       },
       ssc: {
-        title: "Secondary School Certificate (SSC)",
-        session: "Session: 2021-2022",
-        institute: "DHUNAT GOVT N.U. PILOT MODEL HIGH SCHOOL",
-        gpa: "GPA: 5.00/5.00",
-        group: "Group: Science",
-        major: "Major: Higher Math",
+        title: education.ssc.degree,
+        session: `Session: ${education.ssc.session}`,
+        institute: education.ssc.institute,
+        gpa: `GPA: ${education.ssc.gpa}`,
+        group: `Group: ${education.ssc.group}`,
+        major: `Major: ${education.ssc.major}`,
       },
     },
     professionalDev: {
@@ -77,7 +83,7 @@ export const translations = {
       subscribe: "Subscribe to Newsletter",
       emailPlaceholder: "Enter your email",
       subscribeBtn: "Subscribe",
-      copyright: "© 2024 Md Ridoan Mahmud Zisan. All rights reserved.",
+      copyright: `© ${new Date().getFullYear()} ${profile.name}. All rights reserved.`,
     },
     blog: {
       title: "Blog",
@@ -92,7 +98,7 @@ export const translations = {
     chatbot: {
       title: "Chat with Zisan's Assistant",
       placeholder: "Ask me anything about Zisan...",
-      greeting: "Hello! I'm Zisan's virtual assistant. How can I help you today?",
+      greeting: chatbotData.greeting.en,
     },
     security: {
       copyProhibited: "Copying is prohibited",
@@ -112,9 +118,9 @@ export const translations = {
       research: "গবেষণা",
     },
     profile: {
-      name: "মোঃ রিদোয়ান মাহমুদ জিসান",
-      title: "স্ব-চালিত ওয়েব ডেভেলপার ও আইটি বিশেষজ্ঞ",
-      description: "আমি স্মার্ট ডিজিটাল সমাধান তৈরি করি যা কাজ সহজ করে এবং সম্প্রদায়কে ক্ষমতায়িত করে। BOBDO, ZiptoCode Tech Solution এবং YouthHopeBD-এর মতো প্রকল্পের পেছনে একজন স্ব-চালিত ওয়েব ডেভেলপার ও আইটি বিশেষজ্ঞ হিসেবে, আমি প্রযুক্তিগত দক্ষতা, নেতৃত্ব এবং উদ্ভাবনকে একত্রিত করে ইতিবাচক পরিবর্তন আনি।",
+      name: profile.nameBn,
+      title: profile.titleBn,
+      description: profile.fullDescriptionBn,
       downloadResume: "জীবনবৃত্তান্ত ডাউনলোড",
       viewCertifications: "সনদপত্র",
       viewResearch: "গবেষণা",
@@ -123,20 +129,20 @@ export const translations = {
     education: {
       title: "শিক্ষা",
       hsc: {
-        title: "উচ্চ মাধ্যমিক সার্টিফিকেট (এইচএসসি)",
-        session: "সেশন: ২০২৩-২০২৪",
-        institute: "কারাতোয়া মাল্টিমিডিয়া স্কুল অ্যান্ড কলেজ",
-        gpa: "জিপিএ: ৪.২৫/৫.০০",
-        group: "বিভাগ: বিজ্ঞান",
-        major: "মেজর: উচ্চতর গণিত",
+        title: education.hsc.degreeBn,
+        session: `সেশন: ${education.hsc.session.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[parseInt(d)])}`,
+        institute: education.hsc.instituteBn,
+        gpa: `জিপিএ: ${education.hsc.gpa.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[parseInt(d)])}`,
+        group: `বিভাগ: ${education.hsc.groupBn}`,
+        major: `মেজর: ${education.hsc.majorBn}`,
       },
       ssc: {
-        title: "মাধ্যমিক স্কুল সার্টিফিকেট (এসএসসি)",
-        session: "সেশন: ২০২১-২০২২",
-        institute: "ধুনট সরকারি এন.ইউ. পাইলট মডেল হাই স্কুল",
-        gpa: "জিপিএ: ৫.০০/৫.০০",
-        group: "বিভাগ: বিজ্ঞান",
-        major: "মেজর: উচ্চতর গণিত",
+        title: education.ssc.degreeBn,
+        session: `সেশন: ${education.ssc.session.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[parseInt(d)])}`,
+        institute: education.ssc.instituteBn,
+        gpa: `জিপিএ: ${education.ssc.gpa.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[parseInt(d)])}`,
+        group: `বিভাগ: ${education.ssc.groupBn}`,
+        major: `মেজর: ${education.ssc.majorBn}`,
       },
     },
     professionalDev: {
@@ -176,7 +182,7 @@ export const translations = {
       subscribe: "নিউজলেটার সাবস্ক্রাইব করুন",
       emailPlaceholder: "আপনার ইমেইল লিখুন",
       subscribeBtn: "সাবস্ক্রাইব",
-      copyright: "© ২০২৪ মোঃ রিদোয়ান মাহমুদ জিসান। সর্বস্বত্ব সংরক্ষিত।",
+      copyright: `© ${new Date().getFullYear().toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[parseInt(d)])} ${profile.nameBn}। সর্বস্বত্ব সংরক্ষিত।`,
     },
     blog: {
       title: "ব্লগ",
@@ -191,7 +197,7 @@ export const translations = {
     chatbot: {
       title: "জিসানের সহকারীর সাথে চ্যাট করুন",
       placeholder: "জিসান সম্পর্কে কিছু জিজ্ঞাসা করুন...",
-      greeting: "হ্যালো! আমি জিসানের ভার্চুয়াল সহকারী। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
+      greeting: chatbotData.greeting.bn,
     },
     security: {
       copyProhibited: "কপি করা নিষিদ্ধ",

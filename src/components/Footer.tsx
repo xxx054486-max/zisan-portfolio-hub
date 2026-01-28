@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Linkedin, Github, Facebook, Youtube, MessageCircle, Send, ArrowUp, Sparkles, Shield } from 'lucide-react';
+import { Mail, Linkedin, Github, Facebook, Youtube, MessageCircle, Send, ArrowUp, Shield, Loader2, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { portfolioData } from '@/data/Portfolio';
@@ -9,14 +9,48 @@ const Footer: React.FC = () => {
   const { language } = useLanguage();
   const { social, profile } = portfolioData;
   const [email, setEmail] = useState('');
+  const [isSubscribing, setIsSubscribing] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    if (email && !isSubscribing) {
+      setIsSubscribing(true);
+      
+      // Show loading toast
+      const loadingToastId = toast(
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-primary/10 rounded-full">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+          </div>
+          <div>
+            <p className="font-semibold text-foreground">
+              {language === 'en' ? 'Processing...' : 'প্রসেস হচ্ছে...'}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {language === 'en' ? 'Please wait a moment' : 'অনুগ্রহ করে অপেক্ষা করুন'}
+            </p>
+          </div>
+        </div>,
+        {
+          style: {
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--border))',
+          },
+          duration: Infinity,
+        }
+      );
+
+      // Simulate backend processing
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Dismiss loading toast
+      toast.dismiss(loadingToastId);
+      
+      // Show success toast
       toast(
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-amber-100 rounded-full">
-            <Sparkles className="w-5 h-5 text-amber-500" />
+          <div className="p-2 bg-primary/10 rounded-full">
+            <CheckCircle className="w-5 h-5 text-primary" />
           </div>
           <div>
             <p className="font-semibold text-foreground">
@@ -30,13 +64,14 @@ const Footer: React.FC = () => {
         {
           style: {
             background: 'hsl(var(--card))',
-            border: '2px solid rgb(251 191 36)',
-            boxShadow: '0 4px 20px rgba(251, 191, 36, 0.2)',
+            border: '1px solid hsl(var(--border))',
           },
           duration: 4000,
         }
       );
+      
       setEmail('');
+      setIsSubscribing(false);
     }
   };
 
@@ -119,14 +154,16 @@ const Footer: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={language === 'en' ? 'Enter email' : 'ইমেইল দিন'}
                 required
-                className="flex-1 px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm"
+                disabled={isSubscribing}
+                className="flex-1 px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-50"
               />
               <button
                 type="submit"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity"
+                disabled={isSubscribing}
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
                 aria-label="Subscribe"
               >
-                <Send size={16} />
+                {isSubscribing ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
               </button>
             </form>
             {/* Social Icons */}
@@ -148,6 +185,16 @@ const Footer: React.FC = () => {
               })}
             </div>
           </div>
+        </div>
+
+        {/* Signature */}
+        <div className="flex justify-center mt-8 pt-6 border-t border-border/50">
+          <img 
+            src="/signature.png" 
+            alt={language === 'en' ? 'Signature' : 'স্বাক্ষর'}
+            className="h-12 md:h-16 opacity-70 hover:opacity-100 transition-opacity"
+            draggable={false}
+          />
         </div>
       </div>
 
